@@ -1,32 +1,25 @@
-# For Teju — A Flower Made of Words
+# Teju Words Flower
 
-A romantic, full-screen animated flower made from thousands of repetitions of **TEJUUUUUUUUU**. The word particles gather from darkness into a bud, rise along a curved stem, unfold into layered rose petals, and shimmer above a dark reflective surface.
+A full-screen React Three Fiber / Three.js typography flower. Petals, leaves, stem and centre are formed from instanced text quads sampled from one CanvasTexture atlas. Placement guides are mathematical data, not visible flower meshes.
 
-## Run locally
+## Run
 
-Requires Node.js 18 or newer.
+Node.js 18+: `npm install` then `npm run dev`. Production build: `npm run build`.
 
-```bash
-npm install
-npm run dev
-```
+## Controls
 
-Create a production build:
+- Let the 30-second sequence play, then drag to orbit and scroll/pinch to zoom.
+- Press R or click the scene to replay.
+- `?seek=18&pause` seeks to 18 seconds and pauses.
+- `?view=radius,azimuth,elevation,targetY` sets the camera view.
 
-```bash
-npm run build
-npm run preview
-```
+## Customize
 
-## Interaction
+- Phrase variants: `src/App.jsx`.
+- Palette, density and petal count: `CONFIG` in `src/App.jsx`.
+- Flower placement: `src/utils/petalCoordinates.js`.
+- Atlas typography: `src/utils/textAtlas.js`.
+- Animation: `src/animations/growthTimeline.js`.
+- GPU appearance: `src/shaders/wordShaders.js`.
 
-- The 30-second growth sequence plays automatically.
-- Press **R** or click/tap the scene to replay.
-- Resize the browser; the canvas adapts to desktop and mobile.
-- The phrase, particle density, petal count, colors, and timeline are configurable near the top of `src/App.jsx`.
-
-## Visual approach
-
-The flower is typography rather than a conventional flower model. This lightweight version draws the word particles on an animated 2D canvas (rather than reproducing the reference's full 3D WebGL shader pipeline). Repeated word instances are distributed along parametric petal, leaf, and stem guides. Their positions animate from scattered starting points to their final positions, with curved orientation, bloom timing, soft glow, floating dust, and a subtle floor reflection.
-
-Inspired by the supplied *Love Words Flower* reference concept. This version uses the requested repeated word **TEJUUUUUUUUU** rather than multilingual “I love you” sentences.
+The atlas includes Latin, Telugu and Devanagari phrase variants. Telugu and Hindi glyphs use browser/system font fallback; bundle fonts for consistent cross-device rendering.
