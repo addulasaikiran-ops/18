@@ -1,1 +1,0 @@
-import{MeshReflectorMaterial}from'@react-three/drei';export default function ReflectiveFloor(){return <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.03,0]} receiveShadow><planeGeometry args={[60,60]}/><MeshReflectorMaterial blur={[400,100]} resolution={512} mixBlur={1} mixStrength={1.25} roughness={.24} depthScale={1} color="#100910" metalness={.72}/></mesh>}
