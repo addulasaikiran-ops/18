@@ -27,6 +27,6 @@ npm run preview
 
 ## Visual approach
 
-The flower is typography rather than a conventional flower model. Repeated word instances are distributed along parametric petal, leaf, and stem guides. Their positions animate from scattered starting points to their final positions, with curved orientation, bloom timing, soft glow, floating dust, and a subtle floor reflection.
+The flower is typography rather than a conventional flower model. This lightweight version draws the word particles on an animated 2D canvas (rather than reproducing the reference's full 3D WebGL shader pipeline). Repeated word instances are distributed along parametric petal, leaf, and stem guides. Their positions animate from scattered starting points to their final positions, with curved orientation, bloom timing, soft glow, floating dust, and a subtle floor reflection.
 
 Inspired by the supplied *Love Words Flower* reference concept. This version uses the requested repeated word **TEJUUUUUUUUU** rather than multilingual “I love you” sentences.
