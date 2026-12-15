@@ -29,7 +29,7 @@ function makeFlower() {
   for (let p = 0; p < PETAL_COUNT; p++) {
     const ring = Math.floor(p / 8)
     const slot = p % 8
-    const angle = slot * TAU / 8 + ring * 0.19 + (ring % 2) * 0.12
+    const angle = p * GOLDEN_ANGLE
     const length = 0.22 + (8 - ring) * 0.018
     const width = 0.105 + (8 - ring) * 0.009
     const root = 0.015 + ring * 0.018
