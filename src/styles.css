@@ -1,0 +1,12 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&display=swap');
+
+:root { color-scheme: dark; font-family: 'Cormorant Garamond', Georgia, serif; background: #080509; }
+* { box-sizing: border-box; }
+html, body, #root { margin: 0; width: 100%; height: 100%; overflow: hidden; }
+body { background: #080509; }
+.stage { position: relative; width: 100%; height: 100%; overflow: hidden; background: radial-gradient(ellipse at 50% 43%, #24101d 0%, #100a12 38%, #070509 78%); }
+canvas { display: block; width: 100%; height: 100%; }
+.vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 35%, rgba(0,0,0,.48) 100%); }
+.signature { position: absolute; left: 0; right: 0; bottom: max(22px, env(safe-area-inset-bottom)); text-align: center; color: rgba(255,220,232,.68); letter-spacing: .42em; font-size: 10px; text-transform: uppercase; pointer-events: none; text-shadow: 0 0 18px rgba(255,115,170,.35); }
+.hint { position: absolute; top: max(20px, env(safe-area-inset-top)); right: 22px; color: rgba(255,230,239,.36); font: 10px/1.4 Arial, sans-serif; letter-spacing: .14em; text-transform: uppercase; pointer-events: none; }
+@media (max-width: 600px) { .signature { font-size: 8px; letter-spacing: .28em; } .hint { right: 14px; top: 14px; font-size: 8px; } }
