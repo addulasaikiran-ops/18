@@ -8,7 +8,6 @@ export function buildTypographyInstances({petalCount=72,density=1,colors={}}={})
  pushPath(guides.stem,120,0,t=>1+t*5.8,.9,palette.stem)
  guides.leaves.forEach((p,i)=>pushPath(p,35,1,t=>5.8+i*.45+t*1.2,.92,palette.leaf))
  guides.sepals.forEach((p,i)=>pushPath(p,16,2,8.5+i*.12,.85,palette.sepal))
- pushPath(guides.bud,48,4,2,.68,palette.centre)
  guides.petals.forEach(p=>pushPath(p.points,46,3,t=>p.delay+t*1.9,.95,palette.petal))
  guides.domes.forEach((p,i)=>pushPath(p,48,4,16.2+i,.82,palette.centre))
  return instances
