@@ -216,7 +216,7 @@ function drawWords(ctx, cx, cy, scale, elapsed, assemble, bloom, stemGrow, refle
 
   for (let i = 0; i < WORDS.length; i++) {
     const word = WORDS[i]
-    const local = clamp((assemble - word.delay * 0.42) / 0.78)
+    const local = clamp((assemble - word.delay * 0.18) / 0.82)
     const arrival = ease(local)
     const isStem = word.color.includes('d79') || word.color.includes('e6a') || word.color.includes('c98') || word.color.includes('edb')
     const growth = isStem ? stemGrow : bloom
