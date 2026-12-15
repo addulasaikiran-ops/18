@@ -1,1 +1,190 @@
-<!doctype html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/><meta name="theme-color" content="#070306"/><meta name="description" content="A romantic 3D flower formed entirely from Teju's name."/><meta property="og:title" content="For Teju"/><meta property="og:description" content="A flower made from one name, unfolding in 3D."/><title>For Teju</title></head><body><div id="root"></div><script type="module" src="/src/main.jsx"></script></body></html>
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TEJU 18 · binary flower</title>
+<meta name="description" content="A 3D rose-like flower made only of 0s and 1s that spell TEJU 18 in binary. Thousands of binary strings fly in, form a bud, grow on a stem and bloom. One diagonal half is soft blue, the other soft pink. Drag to orbit, scroll to zoom.">
+<style>
+:root{--fg:#cdd6ff;--dim:#7480b0}
+html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(ellipse at 50% 90%,#191430 0,#07060d 62%);color:var(--fg);font-family:ui-monospace,Menlo,Consolas,monospace}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#ui{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top,0px) + 16px) 18px 0;pointer-events:none}
+#t{font-size:clamp(28px,6vw,44px);font-weight:700;letter-spacing:.14em;background:linear-gradient(90deg,#8fb0ff,#ff9cc6);-webkit-background-clip:text;background-clip:text;color:transparent}
+#b{font-size:11px;color:var(--dim);margin-top:4px;word-break:break-all}
+#h{position:fixed;left:0;right:0;bottom:0;padding:0 18px calc(env(safe-area-inset-bottom,0px) + 12px);font-size:12px;color:var(--dim);display:flex;justify-content:space-between;align-items:center}
+#h button{pointer-events:auto;background:none;border:1px solid var(--dim);color:var(--fg);border-radius:6px;padding:6px 12px;font:inherit;cursor:pointer}
+#h button:focus-visible{outline:2px solid #8fb0ff;outline-offset:2px}
+</style></head><body>
+<div id="ui"><div id="t">TEJU 18</div><div id="b"></div></div>
+<div id="h"><span id="n">building…</span><span>drag · scroll</span><button id="r">replay (R)</button></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const V3=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),D=Math.PI/180,cl=THREE.MathUtils.clamp,sm=THREE.MathUtils.smoothstep;
+let sd=7;const rnd=()=>{sd=(sd+0x6d2b79f5)|0;let t=Math.imul(sd^(sd>>>15),1|sd);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296};
+/* ---- the text: TEJU 18 in binary ---- */
+const TXT='TEJU 18',B=[...TXT].map(c=>c.charCodeAt(0).toString(2).padStart(8,'0'));
+document.getElementById('b').textContent=B.join(' ');
+const W=[B.slice(0,4).join(' '),B.slice(3).join(' '),B.slice(0,2).join(' '),B.slice(2,4).join(' '),B.slice(4,6).join(' '),B.slice(5).join(' '),...B,'0101 0100','0100 0101','1010 1010','0011 1000','0001','1000','01','10','1','0','110','001'];
+/* ---- atlas: every binary string drawn once ---- */
+const cv=document.createElement('canvas'),cx=cv.getContext('2d'),CELL=128,PAD=14,AW=4096,FONT='700 100px "Courier New",Consolas,monospace';
+cx.font=FONT;let ax=0,ay=0;
+const E=W.map(t=>{const w=Math.ceil(cx.measureText(t).width)+PAD*2;if(ax+w>AW){ax=0;ay+=CELL}const o={t,x:ax,y:ay,w,a:w/CELL};ax+=w;return o});
+const AH=THREE.MathUtils.ceilPowerOfTwo(ay+CELL);cv.width=AW;cv.height=AH;cx.font=FONT;cx.fillStyle='#fff';cx.textBaseline='middle';
+E.forEach(o=>{cx.fillText(o.t,o.x+PAD,o.y+CELL/2+4);o.uv=[o.x/AW,1-(o.y+CELL)/AH,(o.x+o.w)/AW,1-o.y/AH]});
+/* ---- colours: diagonal split, soft blue one side, soft pink the other ---- */
+const PB=[[0,'#33468f'],[.5,'#7c9cf0'],[1,'#dbe6ff']],PP=[[0,'#8a3760'],[.5,'#f08fb9'],[1,'#ffe3ef']];
+function lc(st,t){t=cl(t,0,1);for(let i=1;i<st.length;i++)if(t<=st[i][0]){const[a,c]=st[i-1],[b,d]=st[i];return new THREE.Color(c).lerp(new THREE.Color(d),(t-a)/(b-a))}return new THREE.Color(st[st.length-1][1])}
+const col=(P,tone,m=1)=>lc(PP,tone).lerp(lc(PB,tone),sm(P.x-(P.y-4.6)*.5,-.35,.35)).multiplyScalar(m);
+/* ---- guides (never drawn) ---- */
+const STEM=[V3(0,0,0),V3(.75,2.2,-.4),V3(-.6,4.25,.4),V3(.05,6,.12)],curve=new THREE.CubicBezierCurve3(...STEM),HB=STEM[3].clone();
+const ax2=STEM[3].clone().sub(STEM[2]).normalize().lerp(V3(0,1,0),.55).normalize();
+const HM=new THREE.Matrix4().compose(HB,new THREE.Quaternion().setFromUnitVectors(V3(0,1,0),ax2),V3(1,1,1)),TW=p=>p.applyMatrix4(HM);
+const petalShape=u=>{const x=2*Math.pow(cl(u,0,1),1.3)-1;return Math.sqrt(Math.max(0,1-Math.pow(Math.abs(x),2.4)))};
+const out=[],EPS=1e-3;
+function pick(m){const c=E.filter(e=>e.a<=m);return c.length?c[rnd()*c.length|0]:null}
+function lay(S,ln,t0,t1,hf,dec,gap=.25){
+ const at=(t,p=1)=>S(...ln(t),p),spd=t=>at(t).distanceTo(at(t+EPS))/EPS;
+ let t=t0+rnd()*.04*(t1-t0),g=0;
+ while(t<t1&&g++<400){
+  const sp=spd(t);if(sp<1e-4)break;
+  const h=hf(t)*(.85+rnd()*.3);if(h<.02){t+=(t1-t0)*.03;continue}
+  const e=pick((t1-t)*sp/h);if(!e)break;
+  const len=e.a*h;let dt=len/sp;dt=len/spd(t+dt/2);if(t+dt>t1)break;
+  push(S,ln,t,t+dt,h,e,dec);t+=dt+gap*h/sp;
+ }
+}
+function push(S,ln,ta,tb,h,e,dec){
+ const tc=(ta+tb)/2,[ac,bc]=ln(tc);
+ const po=[0,1].map(p=>{
+  const Pa=S(...ln(ta),p),Pb=S(...ln(tb),p),P=S(ac,bc,p);
+  const Su=S(ac+EPS,bc,p).sub(S(ac-EPS,bc,p)),Sv=S(ac,bc+EPS,p).sub(S(ac,bc-EPS,p));
+  const T=Pb.clone().sub(Pa);if(T.lengthSq()<1e-10)T.set(1,0,0);T.normalize();
+  const N=Su.cross(Sv);if(N.lengthSq()<1e-18)N.set(0,0,1);N.normalize().addScaledVector(T,-N.dot(T)).normalize();
+  return{P,T,N,len:Pa.distanceTo(Pb)};
+ });
+ if(po[1].N.clone().cross(po[1].T).y<0)po[1].N.negate();
+ if(po[0].N.dot(po[1].N)<0)po[0].N.negate();
+ const w={po,h,e,tc};dec(w);out.push(w);
+}
+/* stem */
+const SEG=160,FN=[],FB=[];{let n=V3(1,0,0);for(let i=0;i<=SEG;i++){const T=curve.getTangent(i/SEG);n=n.clone().addScaledVector(T,-n.dot(T)).normalize();FN.push(n);FB.push(T.clone().cross(n).normalize())}}
+const sR=t=>.075+.045*Math.pow(1-t,1.4)+.06*Math.pow(1-sm(t,0,.05),2);
+for(const L of[{n:8,r:1,tw:1.7},{n:6,r:.7,tw:-1.25}])for(let s=0;s<L.n;s++){
+ const a0=s/L.n*6.283+rnd()*.25;
+ const S=(t,a)=>{const tt=cl(t,0,1),i=Math.round(tt*SEG),r=sR(tt)*L.r;return curve.getPoint(tt).addScaledVector(FN[i],Math.cos(a)*r).addScaledVector(FB[i],Math.sin(a)*r)};
+ lay(S,t=>[t,a0+L.tw*6.283*t],.004,.995,()=>.1,w=>Object.assign(w,{comp:0,color:col(w.po[1].P,.25+rnd()*.35+w.tc*.2,.6),delay:w.tc,open:0}));
+}
+/* leaves */
+[{t:.28,az:200,L:2.2,W:.6,e0:80,e1:28},{t:.5,az:25,L:1.8,W:.5,e0:82,e1:32}].forEach((lf,li)=>{
+ const base=curve.getPoint(lf.t),Dd=V3(Math.cos(lf.az*D),0,Math.sin(lf.az*D)),up=V3(0,1,0),Lt=Dd.clone().cross(up).normalize();base.addScaledVector(Dd,.1);
+ const shp=u=>Math.pow(Math.max(0,Math.sin(Math.PI*Math.pow(cl(u,0,1),.62))),.85);
+ const S=(u,v,po)=>{const e=(po?lf.e1:lf.e0)*D,w=lf.W*shp(u)*(po?1:.4);
+  return base.clone().addScaledVector(Dd,u*lf.L*Math.cos(e)).addScaledVector(up,u*lf.L*Math.sin(e)-(po?.35:0)*u*u*lf.L+Math.abs(v)*w*(po?.3:.06)).addScaledVector(Lt,v*w)};
+ const K=9;for(let j=0;j<K;j++){const v0=-.9+1.8*j/(K-1);
+  lay(S,t=>[t,v0],.04,.97,t=>Math.min(.1,S(t,v0+.2,1).distanceTo(S(t,v0,1))*1.4),w=>Object.assign(w,{comp:1,color:col(w.po[1].P,.3+.4*Math.abs(v0)+rnd()*.15,.7),delay:cl(li*.14+w.tc*.5+Math.abs(v0)*.16,0,1),open:li*.2}));}
+});
+/* petals */
+function guide(P){
+ const N=48,cs=[0,1].map(po=>{const a=[];let r=0,y=0;const ph=P.phi[po]*D,bd=P.bend[po]*D;for(let k=0;k<=N;k++){const g=ph+bd*Math.pow(k/N,1.5);a.push([r,y,g]);r+=Math.sin(g)*P.L/N;y+=Math.cos(g)*P.L/N}return a});
+ const er=V3(Math.cos(P.th),0,Math.sin(P.th)),up=V3(0,1,0);
+ return(u,v,po)=>{
+  const f=cl(u,0,1)*N,k=Math.min(N-1,Math.floor(f)),q=f-k,A=cs[po][k],Bq=cs[po][k+1];
+  const rho=P.r0+A[0]+(Bq[0]-A[0])*q,y=A[1]+(Bq[1]-A[1])*q,a=A[2]+(Bq[2]-A[2])*q,w=P.W*petalShape(u),s=v*w;
+  const Rw=Math.max(rho,.1)/Math.max(P.wrap[po],.05),al=cl(s/Rw,-2.6,2.6);
+  const ea=V3(Math.cos(P.th+al),0,Math.sin(P.th+al)),nin=ea.clone().multiplyScalar(-Math.cos(a)).addScaledVector(up,Math.sin(a));
+  const cup=P.cup[po]*w*v*v*(.4+.6*u),roll=P.roll[po]*w*(sm(u,.45,1)*Math.pow(Math.abs(v),2.5)+.45*sm(u,.8,1)),ruf=.05*P.W*Math.sin(u*11+v*4+P.seed)*v*v*u;
+  return TW(er.clone().multiplyScalar(rho-Rw).addScaledVector(ea,Rw).addScaledVector(up,y+P.lift).addScaledVector(nin,cup-roll+ruf));
+ };
+}
+const NP=56,GA=137.50776*D,j=()=>rnd()-.5;
+for(let i=0;i<NP;i++){
+ const k=i/(NP-1);
+ const P={th:i*GA+j()*.15,r0:.26+.34*k,L:(.5+1.9*Math.pow(k,.75))*(.92+rnd()*.16),W:(.34+.98*Math.pow(k,.62))*(.9+rnd()*.2),lift:.16*(1-k)-.04,seed:rnd()*6,
+  phi:[3+16*k,5+100*Math.pow(k,1.3)+j()*10],bend:[-(8+58*Math.pow(k,1.2)),-14+52*k+j()*8],wrap:[1,Math.max(.12,.95-.8*k)],cup:[1,.95-.5*k],roll:[0,.4*k],
+  dB:(1-k)*.66,oD:cl((1-k)*.72+rnd()*.05,0,1)};
+ const S=guide(P),K=cl(Math.round(2*P.W/.085),5,30);
+ for(let q=0;q<K;q++){const v0=-1+(q+.5)*2/K;if(v0>=.999)continue;
+  lay(S,t=>[t,v0],.03,.985,t=>Math.min(.13,S(t,v0+2/K,1).distanceTo(S(t,v0,1))*1.42),w=>{const u=w.tc;
+   Object.assign(w,{comp:3,color:col(w.po[1].P,.06+u*.78+Math.abs(v0)*.08+j()*.12,.7+.3*sm(u,0,.5)),delay:cl(P.dB+u*.06+rnd()*.04,0,1),open:P.oD})});
+ }
+}
+/* spiral centre */
+{const R=.27,S=(r,an)=>TW(V3(r*Math.cos(an),.08+.16*Math.pow(Math.max(0,1-(r/R)**2),.7),r*Math.sin(an)));
+ for(let a=0;a<5;a++){const a0=a/5*6.283;
+  lay(S,t=>[R*t,a0+3.6*6.283*t],.06,.99,t=>.04*(.55+.45*t),w=>Object.assign(w,{comp:2,color:col(w.po[1].P,.5+rnd()*.4,.9),delay:cl(.92-w.tc*.1+rnd()*.02,0,1),open:0}))}}
+/* ---- pack for the GPU ---- */
+const n=out.length,A=k=>new Float32Array(n*k),at={iP0:A(3),iP1:A(3),iT0:A(3),iT1:A(3),iN0:A(3),iN1:A(3),iUV:A(4),iShape:A(4),iFrom:A(4),iCol:A(4)};
+out.forEach((w,i)=>{const[a,b]=w.po;
+ a.P.toArray(at.iP0,i*3);b.P.toArray(at.iP1,i*3);a.T.toArray(at.iT0,i*3);b.T.toArray(at.iT1,i*3);a.N.toArray(at.iN0,i*3);b.N.toArray(at.iN1,i*3);
+ at.iUV.set(w.e.uv,i*4);at.iShape.set([b.len,w.h,w.open,w.comp],i*4);
+ const an=rnd()*6.283,el=(rnd()-.35)*1.1,rad=1.4+rnd()*2.8;
+ at.iFrom.set([Math.cos(an)*Math.cos(el)*rad,Math.sin(el)*rad,Math.sin(an)*Math.cos(el)*rad,w.delay],i*4);
+ at.iCol.set([w.color.r,w.color.g,w.color.b,rnd()],i*4)});
+document.getElementById('n').textContent=n.toLocaleString()+' binary strings';
+/* ---- three.js ---- */
+const VS=\`attribute vec3 iP0,iP1,iT0,iT1,iN0,iN1;attribute vec4 iUV,iShape,iFrom,iCol;
+uniform float uTime,uGrow,uAssemble,uBud,uBloom,uLeaf,uLeafOpen,uMir;uniform vec3 uB0,uB1,uB2,uB3,uHead;
+varying vec2 vUv;varying vec4 vRect;varying vec3 vColor,vNeon;varying float vVis,vElec,vDim;
+vec3 bez(float t){float s=1.-t;return s*s*s*uB0+3.*s*s*t*uB1+3.*s*t*t*uB2+t*t*t*uB3;}
+void main(){
+ float comp=iShape.w,seed=iCol.w,open=iShape.z,len=iShape.x,h=iShape.y;vUv=uv;vRect=iUV;vec2 p=position.xy;
+ float raw,uo,rate;
+ if(comp<.5){raw=(uGrow*1.07-iFrom.w)/.07;rate=1.5;uo=1.;}
+ else if(comp<1.5){raw=(uLeaf-iFrom.w*.72)/.28;rate=3.5;uo=smoothstep(0.,1.,clamp((uLeafOpen-open*.6)/.4,0.,1.));}
+ else{raw=(uAssemble-iFrom.w*.94)/.06;rate=1.8;uo=comp<2.5?1.:smoothstep(0.,1.,clamp((uBloom-open)/.26,0.,1.));}
+ float local=clamp(raw,0.,1.);vElec=raw<1.?1.:exp(-(raw-1.)*rate);
+ vec3 target=mix(iP0,iP1,uo);vec3 T=normalize(mix(iT0,iT1,uo));vec3 N=normalize(mix(iN0,iN1,uo));N=normalize(N-dot(N,T)*T);
+ float sc=1.;if(comp>1.5){target=bez(uGrow)+uBud*(target-uHead);sc=uBud;}
+ vec3 B=cross(N,T);len*=sc;h*=sc;vec3 surf=T*(p.x*len)+B*(p.y*h);
+ float e=1.-pow(1.-local,3.);vec3 O=target+iFrom.xyz;if(O.y<.2)O.y=.2+fract(seed*13.);
+ vec3 sw=vec3(sin(seed*81.),.4+cos(seed*37.)*.5,cos(seed*53.))*.9;
+ vec3 C=mix(O,target,.45)+sw+cross(normalize(target-O+1e-5),vec3(0.,1.,0.))*1.1;
+ vec3 pos=(1.-e)*(1.-e)*O+2.*(1.-e)*e*C+e*e*target;
+ vec3 cr=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]),cu=vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]);
+ float settle=smoothstep(.55,1.,local);vec3 bill=(cr*p.x*len+cu*p.y*h)*mix(.35,1.,e);
+ vec3 wp=pos+mix(bill,surf,settle);vVis=smoothstep(.02,.45,local);
+ vec3 V=normalize(cameraPosition-wp);vec3 L=normalize(vec3(.45,.85,.55));
+ float diff=abs(dot(N,L)),rim=pow(1.-abs(dot(N,V)),3.);vec3 base=iCol.rgb;
+ vColor=base*(.3+.9*diff)+vec3(1.,.9,.95)*rim*.1;vNeon=min(base*2.2+.25,vec3(1.));
+ if(wp.y<0.)vVis=0.;vDim=1.;if(uMir>.5){wp.y=-wp.y;vDim=.2;}
+ gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);
+}\`;
+const FS=\`uniform sampler2D uMap;varying vec2 vUv;varying vec4 vRect;varying vec3 vColor,vNeon;varying float vVis,vElec,vDim;
+void main(){if(vVis<.01)discard;float x=gl_FrontFacing?vUv.x:1.-vUv.x;
+ vec2 uv=vec2(mix(vRect.x,vRect.z,x),mix(vRect.y,vRect.w,vUv.y));
+ float a=texture2D(uMap,uv).a*1.5;if(a<.45)discard;
+ gl_FragColor=vec4(mix(vColor,vNeon,vElec*.9)*vDim,1.);
+}\`;
+const rd=new THREE.WebGLRenderer({antialias:true,alpha:true});rd.setPixelRatio(Math.min(devicePixelRatio,2));document.body.prepend(rd.domElement);
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(38,1,.05,200);
+const tex=new THREE.CanvasTexture(cv);tex.anisotropy=Math.min(8,rd.capabilities.getMaxAnisotropy());
+const base=new THREE.PlaneGeometry(1,1),g=new THREE.InstancedBufferGeometry();
+g.index=base.index;g.setAttribute('position',base.getAttribute('position'));g.setAttribute('uv',base.getAttribute('uv'));
+for(const k in at)g.setAttribute(k,new THREE.InstancedBufferAttribute(at[k],/^i(UV|Shape|From|Col)$/.test(k)?4:3));
+g.instanceCount=n;
+const U={uTime:{value:0},uGrow:{value:.06},uAssemble:{value:0},uBud:{value:.16},uBloom:{value:0},uLeaf:{value:0},uLeafOpen:{value:0},uMir:{value:0},
+ uB0:{value:STEM[0]},uB1:{value:STEM[1]},uB2:{value:STEM[2]},uB3:{value:STEM[3]},uHead:{value:HB},uMap:{value:tex}};
+const mk=u=>new THREE.ShaderMaterial({uniforms:u,vertexShader:VS,fragmentShader:FS,side:THREE.DoubleSide});
+const m1=new THREE.Mesh(g,mk(U)),m2=new THREE.Mesh(g,mk({...U,uMir:{value:1}}));
+m1.frustumCulled=m2.frustumCulled=false;scene.add(m1,m2);
+/* ---- timeline (24 s) then free orbit ---- */
+const ez=x=>.5-.5*Math.cos(Math.PI*cl(x,0,1));
+let T0=performance.now(),ox=0,oy=0,zm=1,drag=null;
+function size(){rd.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
+addEventListener('resize',size);size();
+function frame(now){
+ const t=(now-T0)/1000;
+ U.uTime.value=t;U.uAssemble.value=cl((t-.4)/16,0,1);U.uBud.value=.16+.84*ez((t-.4)/10);U.uGrow.value=.06+.94*ez((t-1)/13.5);
+ U.uLeaf.value=ez((t-4.5)/8.5);U.uLeafOpen.value=ez((t-8.5)/7.5);U.uBloom.value=ez((t-10)/13);
+ const k=ez(t/24),tip=curve.getPoint(U.uGrow.value).y+.4,ty=tip+(3.4-tip)*k;
+ const r=(4.2+10.8*k)*zm/Math.min(1,cam.aspect*.95),az=(30+(t<24?5*t:120+2*(t-24)))*D+ox,el=cl((13-3*k)*D+oy,.05,1.3);
+ cam.position.set(r*Math.cos(el)*Math.sin(az),Math.max(.25,ty+r*Math.sin(el)),r*Math.cos(el)*Math.cos(az));
+ cam.lookAt(0,ty,0);rd.render(scene,cam);requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+const replay=()=>{T0=performance.now()};
+document.getElementById('r').onclick=replay;addEventListener('keydown',e=>{if(e.key==='r'||e.key==='R')replay()});
+rd.domElement.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];rd.domElement.setPointerCapture(e.pointerId)});
+rd.domElement.addEventListener('pointermove',e=>{if(!drag)return;ox-=(e.clientX-drag[0])*.006;oy+=(e.clientY-drag[1])*.004;drag=[e.clientX,e.clientY]});
+rd.domElement.addEventListener('pointerup',()=>drag=null);
+rd.domElement.addEventListener('wheel',e=>{e.preventDefault();zm=cl(zm*Math.exp(e.deltaY*.001),.2,1.6)},{passive:false});
+</script></body></html>
